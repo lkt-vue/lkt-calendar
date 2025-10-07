@@ -36,6 +36,10 @@
         computedEmptySpacesAtBeginning = computed(() => {
             const firstDay = new Date(visibleYear.value, visibleMonth.value, 1);
             return firstDay.getDay();
+        }),
+        computedEmptySpacesAtEnd = computed(() => {
+            const lastDay = new Date(visibleYear.value, visibleMonth.value + 1, 0);
+            return 6 - lastDay.getDay();
         });
 
     const onClickNext = () => {
@@ -112,7 +116,7 @@
 <template>
     <div class="lkt-calendar">
         <div class="calendar">
-            <header class="lkt-calendar--header-grid lkt-flex-row">
+            <header class="lkt-calendar--header-grid lkt-grid-7">
                 <lkt-button
                     v-bind="<ButtonConfig>{
                         class: 'lkt-calendar--day',
@@ -192,6 +196,10 @@
                     :class="getDayClasses(day)"
                     :text="day.toString()"
                     @click="() => onClickDay(day)"
+                />
+                <div
+                    class="lkt-calendar--day lkt-calendar--filling-day"
+                    v-for="day in computedEmptySpacesAtEnd"
                 />
             </div>
         </div>
