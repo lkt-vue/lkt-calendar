@@ -112,7 +112,7 @@
 <template>
     <div class="lkt-calendar">
         <div class="calendar">
-            <header class="lkt-calendar--header-grid">
+            <header class="lkt-calendar--header-grid lkt-flex-row">
                 <lkt-button
                     v-bind="<ButtonConfig>{
                         class: 'lkt-calendar--day',
@@ -174,7 +174,7 @@
 
             </header>
 
-            <div class="lkt-calendar--day-grid" v-if="!refreshing">
+            <div class="lkt-calendar--day-grid lkt-flex-rows-7" v-if="!refreshing">
                 <div class="lkt-calendar--day lkt-calendar--week-day">Su</div>
                 <div class="lkt-calendar--day lkt-calendar--week-day">Mo</div>
                 <div class="lkt-calendar--day lkt-calendar--week-day">Tu</div>
