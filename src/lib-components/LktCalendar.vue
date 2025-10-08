@@ -1,115 +1,223 @@
 <script setup lang="ts">
 
-    import { computed, nextTick, ref, watch } from 'vue';
-    import { date, isDate } from 'lkt-date-tools';
-    import {ButtonConfig, ButtonType, CalendarConfig, FieldConfig, FieldType} from 'lkt-vue-kernel';
+import {computed, nextTick, ref, watch} from 'vue';
+import {date, isDate} from 'lkt-date-tools';
+import {
+    ButtonConfig,
+    ButtonType,
+    CalendarConfig,
+    CalendarNavBarElements,
+    FieldConfig,
+    FieldType,
+    PolymorphicElementConfig
+} from 'lkt-vue-kernel';
+import CalendarDay from "../components/CalendarDay.vue";
 
-    const emit = defineEmits([
-        'update:modelValue'
-    ]);
+const emit = defineEmits([
+    'update:modelValue'
+]);
 
-    const props = withDefaults(defineProps<CalendarConfig>(), {});
+const props = withDefaults(defineProps<CalendarConfig>(), {
+    modelValue: undefined,
+    events: () => [],
+    navigation: () => ({}),
+    disabled: false,
+});
 
-    const pickedDate = ref(props.modelValue);
-    watch(() => props.modelValue, v => pickedDate.value = v, { deep: true });
-    watch(pickedDate, v => emit('update:modelValue', v), {deep: true});
+const items = ref(props.events);
 
-    const today = ref(new Date()),
-        visibleDate = ref(new Date());
+const pickedDate = ref(props.modelValue);
+watch(() => props.modelValue, v => pickedDate.value = v, {deep: true});
+watch(pickedDate, v => emit('update:modelValue', v), {deep: true});
 
-    if (isDate(pickedDate.value) && typeof pickedDate.value !== 'undefined') {
-        visibleDate.value = new Date(pickedDate.value.getFullYear(), pickedDate.value.getMonth(), pickedDate.value.getDate());
-    }
-    const visibleYear = ref(visibleDate.value.getFullYear()),
-        visibleMonth = ref(visibleDate.value.getMonth()),
-        refreshing = ref(false),
-        visibleText = ref(date('Y-m', visibleDate.value));
+const today = ref(new Date()),
+    visibleDate = ref(new Date());
 
-    watch(refreshing, (v) => {
-        if (v) nextTick(() => refreshing.value = false);
+if (isDate(pickedDate.value) && typeof pickedDate.value !== 'undefined') {
+    visibleDate.value = new Date(pickedDate.value.getFullYear(), pickedDate.value.getMonth(), pickedDate.value.getDate());
+}
+const visibleYear = ref(visibleDate.value.getFullYear()),
+    visibleMonth = ref(visibleDate.value.getMonth()),
+    refreshing = ref(false),
+    visibleText = ref(date('Y-m', visibleDate.value));
+
+watch(refreshing, (v) => {
+    if (v) nextTick(() => refreshing.value = false);
+})
+
+const computedNumberOfDays = computed(() => {
+        const lastDay = new Date(visibleYear.value, visibleMonth.value + 1, 0);
+        return lastDay.getDate();
+    }),
+    computedEmptySpacesAtBeginning = computed(() => {
+        const firstDay = new Date(visibleYear.value, visibleMonth.value, 1);
+        let limit = firstDay.getDay();
+        let r = [];
+        for (let k = 0; k < limit; ++k) {
+            const lastDay = new Date(visibleYear.value, visibleMonth.value - 1, (0 - k));
+            r.push(lastDay.getDate());
+        }
+        return r.reverse();
+    }),
+    computedEmptySpacesAtEnd = computed(() => {
+        const lastDay = new Date(visibleYear.value, visibleMonth.value + 1, 0);
+        return 6 - lastDay.getDay();
+    });
+
+const onClickNext = () => {
+        if (visibleMonth.value > 11) {
+            visibleMonth.value = 0;
+            visibleYear.value += 1;
+        }
+
+        visibleMonth.value += 1;
+        visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
+        visibleDate.value = new Date(visibleDate.value);
+        visibleText.value = date('Y-m', visibleDate.value);
+    },
+    onClickPrev = () => {
+        if (visibleMonth.value < 0) {
+            visibleMonth.value = 11;
+            visibleYear.value -= 1;
+        }
+
+        visibleMonth.value -= 1;
+        visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
+        visibleDate.value = new Date(visibleDate.value);
+        visibleText.value = date('Y-m', visibleDate.value);
+    },
+    onClickCurrent = () => {
+        visibleDate.value = new Date();
+        visibleText.value = date('Y-m', visibleDate.value);
+        visibleMonth.value = visibleDate.value.getMonth();
+        visibleYear.value = visibleDate.value.getFullYear();
+    },
+    dayIsPicked = (day: number) => {
+        if (typeof pickedDate.value === 'undefined') return false;
+        if (pickedDate.value.getFullYear() !== visibleYear.value) return false;
+        if (pickedDate.value.getMonth() !== visibleMonth.value) return false;
+        return pickedDate.value.getDate() === day;
+    },
+    dayIsToday = (day: number) => {
+        if (typeof today.value === 'undefined') return false;
+        if (today.value.getFullYear() !== visibleYear.value) return false;
+        if (today.value.getMonth() !== visibleMonth.value) return false;
+        return today.value.getDate() === day;
+    },
+    onClickDay = (day: number) => {
+        if (typeof pickedDate.value === 'undefined') {
+            pickedDate.value = new Date(visibleYear.value, visibleMonth.value, day);
+        } else {
+            pickedDate.value?.setFullYear(visibleYear.value, visibleMonth.value, day);
+            pickedDate.value = new Date(pickedDate.value);
+        }
+    },
+    getDayEvents = (day: number, month: number, year: number) => {
+        return items.value.filter(event => {
+            return event.date.getFullYear() === year
+                && event.date.getMonth() === month
+                && event.date.getDate() === day;
+        })
+    };
+
+watch(visibleYear, () => {
+
+    visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
+    visibleDate.value = new Date(visibleDate.value);
+    visibleText.value = date('Y-m', visibleDate.value);
+}, {deep: true});
+
+watch(visibleMonth, () => {
+
+    visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
+    visibleDate.value = new Date(visibleDate.value);
+    visibleText.value = date('Y-m', visibleDate.value);
+}, {deep: true});
+
+const computedNavBar = computed((): Array<CalendarNavBarElements> => {
+        if (Array.isArray(props.navigation.navBar) && props.navigation.navBar?.length > 0) return props.navigation.navBar;
+
+        return [
+            CalendarNavBarElements.PrevButton,
+            CalendarNavBarElements.NextButton,
+            CalendarNavBarElements.GoToCurrent,
+        ];
+    }),
+    computedNavBarElements = computed((): Array<PolymorphicElementConfig> => {
+        return computedNavBar.value.map(elementKey => {
+
+            let givenConfig = {};
+
+            if (props.navigation.navBarConfig) {
+                givenConfig = typeof props.navigation.navBarConfig[elementKey] === 'object'
+                    ? props.navigation.navBarConfig[elementKey]
+                    : {};
+            }
+
+            switch (elementKey) {
+                case CalendarNavBarElements.PrevButton:
+                    return <PolymorphicElementConfig>{
+                        tag: 'lkt-button',
+                        props: <ButtonConfig>{
+                            type: ButtonType.Button,
+                            icon: 'lkt-icn-angle-left',
+                            ...givenConfig,
+                            events: {
+                                click: onClickPrev
+                            }
+                        }
+                    };
+
+                case CalendarNavBarElements.NextButton:
+                    return <PolymorphicElementConfig>{
+                        tag: 'lkt-button',
+                        props: <ButtonConfig>{
+                            type: ButtonType.Button,
+                            icon: 'lkt-icn-angle-right',
+                            ...givenConfig,
+                            events: {
+                                click: onClickNext
+                            },
+                        }
+                    };
+
+                case CalendarNavBarElements.GoToCurrent:
+                    return <PolymorphicElementConfig>{
+                        tag: 'lkt-button',
+                        props: <ButtonConfig>{
+                            type: ButtonType.Button,
+                            icon: 'lkt-icn-angle-bottom',
+                            ...givenConfig,
+                            events: {
+                                click: onClickCurrent
+                            },
+                        }
+                    };
+
+                case CalendarNavBarElements.DatePicker:
+                    return <PolymorphicElementConfig>{
+                        tag: 'lkt-button',
+                        props: <ButtonConfig>{
+                            type: ButtonType.Tooltip,
+                            ...givenConfig,
+                            text: visibleText.value,
+                            tooltip: {
+
+                            }
+                        }
+                    };
+
+
+                    // return <PolymorphicElementConfig>{
+                    //     tag: 'lkt-field',
+                    //     props: <FieldConfig>{
+                    //         ...givenConfig,
+                    //     }
+                    // };
+
+            }
+        })
     })
-
-    const computedNumberOfDays = computed(() => {
-            const lastDay = new Date(visibleYear.value, visibleMonth.value + 1, 0);
-            return lastDay.getDate();
-        }),
-        computedEmptySpacesAtBeginning = computed(() => {
-            const firstDay = new Date(visibleYear.value, visibleMonth.value, 1);
-            return firstDay.getDay();
-        }),
-        computedEmptySpacesAtEnd = computed(() => {
-            const lastDay = new Date(visibleYear.value, visibleMonth.value + 1, 0);
-            return 6 - lastDay.getDay();
-        });
-
-    const onClickNext = () => {
-            if (visibleMonth.value > 11) {
-                visibleMonth.value = 0;
-                visibleYear.value += 1;
-            }
-
-            visibleMonth.value += 1;
-            visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
-            visibleDate.value = new Date(visibleDate.value);
-            visibleText.value = date('Y-m', visibleDate.value);
-            doRefresh();
-        },
-        onClickPrev = () => {
-            if (visibleMonth.value < 0) {
-                visibleMonth.value = 11;
-                visibleYear.value -= 1;
-            }
-
-            visibleMonth.value -= 1;
-            visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
-            visibleDate.value = new Date(visibleDate.value);
-            visibleText.value = date('Y-m', visibleDate.value);
-            doRefresh();
-        },
-        dayIsPicked = (day: number) => {
-            if (typeof pickedDate.value === 'undefined') return false;
-            if (pickedDate.value.getFullYear() !== visibleYear.value) return false;
-            if (pickedDate.value.getMonth() !== visibleMonth.value) return false;
-            return pickedDate.value.getDate() === day;
-        },
-        dayIsToday = (day: number) => {
-            if (typeof pickedDate.value === 'undefined') return false;
-            if (today.value.getFullYear() !== visibleYear.value) return false;
-            if (today.value.getMonth() !== visibleMonth.value) return false;
-            return today.value.getDate() === day;
-        },
-        getDayClasses = (day: number) => {
-            return {
-                'is-picked': dayIsPicked(day),
-                'is-today': dayIsToday(day),
-            };
-        },
-        onClickDay = (day: number) => {
-            if (typeof pickedDate.value === 'undefined') {
-                pickedDate.value = new Date(visibleYear.value, visibleMonth.value, day);
-            } else {
-                pickedDate.value?.setFullYear(visibleYear.value, visibleMonth.value, day);
-                pickedDate.value = new Date(pickedDate.value);
-            }
-            doRefresh();
-        },
-        doRefresh = () => {
-            // refreshing.value = true;
-        };
-
-    watch(visibleYear, () => {
-
-        visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
-        visibleDate.value = new Date(visibleDate.value);
-        visibleText.value = date('Y-m', visibleDate.value);
-    }, {deep: true});
-
-    watch(visibleMonth, () => {
-
-        visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
-        visibleDate.value = new Date(visibleDate.value);
-        visibleText.value = date('Y-m', visibleDate.value);
-    }, {deep: true});
 
 </script>
 
@@ -117,6 +225,10 @@
     <div class="lkt-calendar">
         <div class="calendar">
             <header class="lkt-calendar--header-grid lkt-grid-7">
+                <lkt-polymorphic-element
+                    v-for="element in computedNavBarElements"
+                    v-bind="element"
+                />
                 <lkt-button
                     v-bind="<ButtonConfig>{
                         class: 'lkt-calendar--day',
@@ -179,27 +291,42 @@
             </header>
 
             <div class="lkt-calendar--day-grid lkt-flex-rows-7" v-if="!refreshing">
-                <div class="lkt-calendar--day lkt-calendar--week-day">Su</div>
-                <div class="lkt-calendar--day lkt-calendar--week-day">Mo</div>
-                <div class="lkt-calendar--day lkt-calendar--week-day">Tu</div>
-                <div class="lkt-calendar--day lkt-calendar--week-day">We</div>
-                <div class="lkt-calendar--day lkt-calendar--week-day">Th</div>
-                <div class="lkt-calendar--day lkt-calendar--week-day">Fr</div>
-                <div class="lkt-calendar--day lkt-calendar--week-day">Sa</div>
-                <div
-                    class="lkt-calendar--day lkt-calendar--filling-day"
+
+                <calendar-day v-bind="{day: 0,isDayOfWeek: true}"/>
+                <calendar-day v-bind="{day: 1,isDayOfWeek: true}"/>
+                <calendar-day v-bind="{day: 2,isDayOfWeek: true}"/>
+                <calendar-day v-bind="{day: 3,isDayOfWeek: true}"/>
+                <calendar-day v-bind="{day: 4,isDayOfWeek: true}"/>
+                <calendar-day v-bind="{day: 5,isDayOfWeek: true}"/>
+                <calendar-day v-bind="{day: 6,isDayOfWeek: true}"/>
+
+                <calendar-day
                     v-for="day in computedEmptySpacesAtBeginning"
+                    v-bind="{
+                        day: day,
+                        isPrevMonth: true,
+                        navigation,
+                    }"
                 />
-                <lkt-button
+                <calendar-day
                     v-for="day in computedNumberOfDays"
-                    class="lkt-calendar--day"
-                    :class="getDayClasses(day)"
-                    :text="day.toString()"
-                    @click="() => onClickDay(day)"
+                    v-bind="{
+                        day,
+                        isPicked: dayIsPicked(day),
+                        isToday: dayIsToday(day),
+                        events: getDayEvents(day, visibleMonth, visibleYear),
+                        navigation,
+                    }"
+                    @click="onClickDay"
                 />
-                <div
-                    class="lkt-calendar--day lkt-calendar--filling-day"
+
+                <calendar-day
                     v-for="day in computedEmptySpacesAtEnd"
+                    v-bind="{
+                        day,
+                        isNextMonth: true,
+                        navigation,
+                    }"
                 />
             </div>
         </div>
