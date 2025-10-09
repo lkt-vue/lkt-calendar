@@ -1,0 +1,37 @@
+.lkt-calendar {
+
+    /** Element: Header */
+    --lkt-calendar--header--gap: 7px;
+    --lkt-calendar--header--margin: 0 0 15px;
+
+    /** Element: Day Indicators */
+    --lkt-calendar--indicators--gap: 5px;
+
+    /** Element: Day */
+    --lkt-calendar--day--background: transparent;
+    --lkt-calendar--day--border: 1px solid transparent;
+    --lkt-calendar--day--border-radius: 100%;
+    --lkt-calendar--day--height: 40px;
+    --lkt-calendar--day--transition: all linear 200ms;
+    --lkt-calendar--day--width: 40px;
+
+    /** Element: Day; Event: Hover */
+    --lkt-calendar--day--hover--background: transparent;
+    --lkt-calendar--day--hover--border: 1px solid transparent;
+
+    /** Element: Day; State: Picked */
+    --lkt-calendar--picked-day--background: transparent;
+    --lkt-calendar--picked-day--border: 1px solid transparent;
+
+    /** Element: Day; State: Picked; Event: Hover */
+    --lkt-calendar--picked-day--hover--background: var(--lkt-calendar--picked-day--background);
+    --lkt-calendar--picked-day--hover--border: var(--lkt-calendar--picked-day--border);
+
+    /** Element: Day; State: Today */
+    --lkt-calendar--today--background: transparent;
+    --lkt-calendar--today--border: 1px solid transparent;
+
+    /** Element: Day; State: Today; Event: Hover */
+    --lkt-calendar--today--hover--background: var(--lkt-calendar--today--background);
+    --lkt-calendar--today--hover--border: var(--lkt-calendar--today--border);
+}
