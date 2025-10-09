@@ -65,23 +65,23 @@ const computedNumberOfDays = computed(() => {
     });
 
 const onClickNext = () => {
+        visibleMonth.value += 1;
         if (visibleMonth.value > 11) {
             visibleMonth.value = 0;
             visibleYear.value += 1;
         }
 
-        visibleMonth.value += 1;
         visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
         visibleDate.value = new Date(visibleDate.value);
         visibleText.value = date('Y-m', visibleDate.value);
     },
     onClickPrev = () => {
+        visibleMonth.value -= 1;
         if (visibleMonth.value < 0) {
             visibleMonth.value = 11;
             visibleYear.value -= 1;
         }
 
-        visibleMonth.value -= 1;
         visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
         visibleDate.value = new Date(visibleDate.value);
         visibleText.value = date('Y-m', visibleDate.value);
@@ -138,6 +138,7 @@ const computedNavBar = computed((): Array<CalendarNavBarElements> => {
         if (Array.isArray(props.navigation.navBar) && props.navigation.navBar?.length > 0) return props.navigation.navBar;
 
         return [
+            CalendarNavBarElements.DatePicker,
             CalendarNavBarElements.PrevButton,
             CalendarNavBarElements.NextButton,
             CalendarNavBarElements.GoToCurrent,
@@ -202,18 +203,50 @@ const computedNavBar = computed((): Array<CalendarNavBarElements> => {
                             ...givenConfig,
                             text: visibleText.value,
                             tooltip: {
-
+                                ...typeof givenConfig?.tooltip === 'object' ? givenConfig.tooltip : {},
+                                content: [
+                                    {
+                                        tag: 'lkt-field',
+                                        props: <FieldConfig>{
+                                            type: FieldType.Number,
+                                            label: 'Year',
+                                            canStep: true,
+                                        },
+                                        vModels: {
+                                            modelValue: visibleYear,
+                                        }
+                                    },
+                                    {
+                                        tag: 'lkt-field',
+                                        props: <FieldConfig>{
+                                            type: FieldType.Select,
+                                            label: 'Month',
+                                            options: [
+                                                {value: 0, label: '1'},
+                                                {value: 1, label: '2'},
+                                                {value: 2, label: '3'},
+                                                {value: 3, label: '4'},
+                                                {value: 4, label: '5'},
+                                                {value: 5, label: '6'},
+                                                {value: 6, label: '7'},
+                                                {value: 7, label: '8'},
+                                                {value: 8, label: '9'},
+                                                {value: 9, label: '10'},
+                                                {value: 10, label: '11'},
+                                                {value: 11, label: '12'},
+                                            ]
+                                        },
+                                        vModels: {
+                                            modelValue: visibleMonth,
+                                        }
+                                    },
+                                ]
                             }
                         }
                     };
 
 
-                    // return <PolymorphicElementConfig>{
-                    //     tag: 'lkt-field',
-                    //     props: <FieldConfig>{
-                    //         ...givenConfig,
-                    //     }
-                    // };
+
 
             }
         })
@@ -229,65 +262,6 @@ const computedNavBar = computed((): Array<CalendarNavBarElements> => {
                     v-for="element in computedNavBarElements"
                     v-bind="element"
                 />
-                <lkt-button
-                    v-bind="<ButtonConfig>{
-                        class: 'lkt-calendar--day',
-                        icon: 'lkt-icn-triangle-left',
-                        events: {
-                            click: onClickPrev
-                        }
-                    }"
-                />
-                <lkt-button
-                    v-bind="<ButtonConfig>{
-                        type: ButtonType.Tooltip,
-                        text: visibleText,
-                        class: 'lkt-calendar--header-text',
-                    }"
-                >
-                    <template #tooltip>
-                        <div class="lkt-calendar--header-text lkt-flex-row">
-                            <lkt-field
-                                v-model="visibleYear"
-                                v-bind="<FieldConfig>{
-                                    type: FieldType.Number,
-                                    label: 'Year',
-                                }"
-                            />
-                            <lkt-field
-                                v-model="visibleMonth"
-                                v-bind="<FieldConfig>{
-                                    type: FieldType.Select,
-                                    label: 'Month',
-                                    options: [
-                                        {value: 0, label: '1'},
-                                        {value: 1, label: '2'},
-                                        {value: 2, label: '3'},
-                                        {value: 3, label: '4'},
-                                        {value: 4, label: '5'},
-                                        {value: 5, label: '6'},
-                                        {value: 6, label: '7'},
-                                        {value: 7, label: '8'},
-                                        {value: 8, label: '9'},
-                                        {value: 9, label: '10'},
-                                        {value: 10, label: '11'},
-                                        {value: 11, label: '12'},
-                                    ]
-                                }"
-                            />
-                        </div>
-                    </template>
-                </lkt-button>
-                <lkt-button
-                    v-bind="<ButtonConfig>{
-                        class: 'lkt-calendar--day',
-                        icon: 'lkt-icn-triangle-right',
-                        events: {
-                            click: onClickNext
-                        }
-                    }"
-                />
-
             </header>
 
             <div class="lkt-calendar--day-grid lkt-flex-rows-7" v-if="!refreshing">
@@ -329,9 +303,6 @@ const computedNavBar = computed((): Array<CalendarNavBarElements> => {
                     }"
                 />
             </div>
-        </div>
-        <div class="display-selected">
-            <p class="selected"></p>
         </div>
     </div>
 </template>
