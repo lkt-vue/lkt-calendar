@@ -19,12 +19,12 @@ const emit = defineEmits([
 
 const props = withDefaults(defineProps<CalendarConfig>(), {
     modelValue: undefined,
-    events: () => [],
+    items: () => [],
     navigation: () => ({}),
     disabled: false,
 });
 
-const items = ref(props.events);
+const items = ref(props.items);
 
 const pickedDate = ref(props.modelValue);
 watch(() => props.modelValue, v => pickedDate.value = v, {deep: true});
@@ -92,6 +92,13 @@ const onClickNext = () => {
         visibleMonth.value = visibleDate.value.getMonth();
         visibleYear.value = visibleDate.value.getFullYear();
     },
+    onVisibleMonthChanged = () => {
+        if (typeof props.events?.visibleMonthChanged === 'function') {
+            props.events.visibleMonthChanged({
+                visibleDate: visibleDate.value,
+            });
+        }
+    },
     dayIsPicked = (day: number) => {
         if (typeof pickedDate.value === 'undefined') return false;
         if (pickedDate.value.getFullYear() !== visibleYear.value) return false;
@@ -104,12 +111,46 @@ const onClickNext = () => {
         if (today.value.getMonth() !== visibleMonth.value) return false;
         return today.value.getDate() === day;
     },
+    dayIsDisabled = (day: number) => {
+        if (typeof props.disabled === 'undefined') return false;
+        if (typeof props.disabled === 'object') {
+
+            if (props.disabled.days?.length > 0) {
+                if (props.disabled.days?.includes(day)) return true;
+            }
+
+            const dateObj = new Date(visibleYear.value, visibleMonth.value, day);
+
+            if (props.disabled.dates?.length > 0) {
+                const lookingForDate = date('Y-m-d', dateObj);
+                for (let k in props.disabled.dates) {
+                    if (date('Y-m-d', props.disabled.dates[k]) === lookingForDate) return true;
+                }
+            }
+
+            if (props.disabled.daysOfWeek?.length > 0) {
+                const lookingForDayOfWeek = dateObj.getDay();
+                if (props.disabled.daysOfWeek?.includes(lookingForDayOfWeek)) return true;
+            }
+        }
+
+        return false;
+    },
     onClickDay = (day: number) => {
         if (typeof pickedDate.value === 'undefined') {
             pickedDate.value = new Date(visibleYear.value, visibleMonth.value, day);
         } else {
             pickedDate.value?.setFullYear(visibleYear.value, visibleMonth.value, day);
             pickedDate.value = new Date(pickedDate.value);
+        }
+
+        if (typeof props.events?.dayPicked === 'function') {
+            props.events.dayPicked({
+                pickedDate: pickedDate.value,
+                items: items.value.filter((item) => {
+                    return date('Y-m-d', item.date) === date('Y-m-d', pickedDate.value);
+                })
+            });
         }
     },
     getDayEvents = (day: number, month: number, year: number) => {
@@ -125,6 +166,7 @@ watch(visibleYear, () => {
     visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
     visibleDate.value = new Date(visibleDate.value);
     visibleText.value = date('Y-m', visibleDate.value);
+    onVisibleMonthChanged();
 }, {deep: true});
 
 watch(visibleMonth, () => {
@@ -132,6 +174,7 @@ watch(visibleMonth, () => {
     visibleDate.value.setFullYear(visibleYear.value, visibleMonth.value);
     visibleDate.value = new Date(visibleDate.value);
     visibleText.value = date('Y-m', visibleDate.value);
+    onVisibleMonthChanged();
 }, {deep: true});
 
 const computedNavBar = computed((): Array<CalendarNavBarElements> => {
@@ -288,6 +331,7 @@ const computedNavBar = computed((): Array<CalendarNavBarElements> => {
                         day,
                         isPicked: dayIsPicked(day),
                         isToday: dayIsToday(day),
+                        isDisabled: dayIsDisabled(day),
                         events: getDayEvents(day, visibleMonth, visibleYear),
                         navigation,
                     }"

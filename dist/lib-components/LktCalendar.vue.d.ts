@@ -6,7 +6,7 @@ declare const _default: import("vue").DefineComponent<CalendarConfig, {}, {}, {}
 }>, {
     disabled: boolean | import("lkt-vue-kernel").CalendarDisabledConfig;
     modelValue: Date;
-    events: Array<import("lkt-vue-kernel").CalendarEventConfig>;
+    items: Array<import("lkt-vue-kernel").CalendarItemConfig>;
     navigation: import("lkt-vue-kernel").CalendarNavigationConfig;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 export default _default;

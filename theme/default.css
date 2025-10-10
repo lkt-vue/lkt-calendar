@@ -11,27 +11,43 @@
     --lkt-calendar--day--background: transparent;
     --lkt-calendar--day--border: 1px solid transparent;
     --lkt-calendar--day--border-radius: 100%;
+    --lkt-calendar--day--color: #000;
     --lkt-calendar--day--height: 40px;
     --lkt-calendar--day--transition: all linear 200ms;
     --lkt-calendar--day--width: 40px;
 
     /** Element: Day; Event: Hover */
-    --lkt-calendar--day--hover--background: transparent;
-    --lkt-calendar--day--hover--border: 1px solid transparent;
+    --lkt-calendar--day--hover--background: var(--lkt-calendar--day--background);
+    --lkt-calendar--day--hover--border: var(--lkt-calendar--day--border);
+    --lkt-calendar--day--hover--color: var(--lkt-calendar--day--color);
 
     /** Element: Day; State: Picked */
     --lkt-calendar--picked-day--background: transparent;
     --lkt-calendar--picked-day--border: 1px solid transparent;
+    --lkt-calendar--picked-day--color: #000;
 
     /** Element: Day; State: Picked; Event: Hover */
     --lkt-calendar--picked-day--hover--background: var(--lkt-calendar--picked-day--background);
     --lkt-calendar--picked-day--hover--border: var(--lkt-calendar--picked-day--border);
+    --lkt-calendar--picked-day--hover--color: var(--lkt-calendar--picked-day--color);
 
     /** Element: Day; State: Today */
     --lkt-calendar--today--background: transparent;
     --lkt-calendar--today--border: 1px solid transparent;
+    --lkt-calendar--today--color: #000;
 
     /** Element: Day; State: Today; Event: Hover */
     --lkt-calendar--today--hover--background: var(--lkt-calendar--today--background);
     --lkt-calendar--today--hover--border: var(--lkt-calendar--today--border);
+    --lkt-calendar--today--hover--color: var(--lkt-calendar--today--color);
+
+    /** Element: Day; State: Disabled */
+    --lkt-calendar--day--disabled--background: transparent;
+    --lkt-calendar--day--disabled--border: 1px solid transparent;
+    --lkt-calendar--day--disabled--color: #d4d4d4;
+
+    /** Element: Day; State: Disabled; Event: Hover */
+    --lkt-calendar--day--disabled--hover--background: var(--lkt-calendar--day--disabled--background);
+    --lkt-calendar--day--disabled--hover--border: var(--lkt-calendar--day--disabled--border);
+    --lkt-calendar--day--disabled--hover--color: var(--lkt-calendar--day--disabled--color);
 }

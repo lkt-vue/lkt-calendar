@@ -9,6 +9,7 @@
 .lkt-calendar--day {
     background: var(--lkt-calendar--day--background);
     border-radius: var(--lkt-calendar--day--border-radius);
+    color: var(--lkt-calendar--day--color);
     width: var(--lkt-calendar--day--width);
     height: var(--lkt-calendar--day--height);
     border: var(--lkt-calendar--day--border);
@@ -23,26 +24,43 @@
 .lkt-calendar--day:hover {
     background: var(--lkt-calendar--day--hover--background);
     border: var(--lkt-calendar--day--hover--border);
+    color: var(--lkt-calendar--day--hover--color);
 }
 
 .lkt-calendar--day.is-picked {
     background: var(--lkt-calendar--picked-day--background);
     border: var(--lkt-calendar--picked-day--border);
+    color: var(--lkt-calendar--picked-day--color);
 }
 
 .lkt-calendar--day.is-picked:hover {
     background: var(--lkt-calendar--picked-day--hover--background);
     border: var(--lkt-calendar--picked-day--hover--border);
+    color: var(--lkt-calendar--picked-day--hover--color);
 }
 
 .lkt-calendar--day.is-today {
     background: var(--lkt-calendar--today--background);
     border: var(--lkt-calendar--today--border);
+    color: var(--lkt-calendar--today--color);
 }
 
 .lkt-calendar--day.is-today:hover {
     background: var(--lkt-calendar--today--hover--background);
     border: var(--lkt-calendar--today--hover--border);
+    color: var(--lkt-calendar--today--hover--color);
+}
+
+.lkt-calendar--day.is-disabled {
+    background: var(--lkt-calendar--day--disabled--background);
+    border: var(--lkt-calendar--day--disabled--border);
+    color: var(--lkt-calendar--day--disabled--color);
+}
+
+.lkt-calendar--day.is-disabled:hover {
+    background: var(--lkt-calendar--day--disabled--hover--background);
+    border: var(--lkt-calendar--day--disabled--hover--border);
+    color: var(--lkt-calendar--day--disabled--hover--color);
 }
 
 .lkt-calendar--day--indicators {

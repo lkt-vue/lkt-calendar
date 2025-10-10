@@ -1,4 +1,4 @@
-export { de as default };
-declare namespace de {
-    function install(v: any, N: any): void;
+export { me as default };
+declare namespace me {
+    function install(d: any, F: any): void;
 }

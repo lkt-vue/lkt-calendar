@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<{
     navigation?: CalendarNavigationConfig
     isPicked?: boolean
     isToday?: boolean
+    isDisabled?: boolean
     isPrevMonth?: boolean
     isNextMonth?: boolean
     isDayOfWeek?: boolean
@@ -24,6 +25,7 @@ const props = withDefaults(defineProps<{
     navigation: () => ({}),
     isPicked: false,
     isToday: false,
+    isDisabled: false,
     isPrevMonth: false,
     isNextMonth: false,
     isDayOfWeek: false,
@@ -35,6 +37,7 @@ const computedClasses = computed(() => {
         let r = [];
         if (props.isToday) r.push('is-today');
         if (props.isPicked) r.push('is-picked');
+        if (props.isDisabled) r.push('is-disabled');
         if (props.isPrevMonth || props.isNextMonth) r.push('lkt-calendar--filling-day');
         if (props.isDayOfWeek) r.push('lkt-calendar--week-day');
 
@@ -67,7 +70,9 @@ const computedClasses = computed(() => {
     });
 
 const onClick = (data: ClickEventArgs) => {
-    emit('click', props.day)
+    if (!props.isDisabled) {
+        emit('click', props.day)
+    }
 }
 </script>
 

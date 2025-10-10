@@ -5,6 +5,7 @@ type __VLS_Props = {
     navigation?: CalendarNavigationConfig;
     isPicked?: boolean;
     isToday?: boolean;
+    isDisabled?: boolean;
     isPrevMonth?: boolean;
     isNextMonth?: boolean;
     isDayOfWeek?: boolean;
@@ -18,6 +19,7 @@ declare const _default: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {
     navigation: CalendarNavigationConfig;
     isPicked: boolean;
     isToday: boolean;
+    isDisabled: boolean;
     isPrevMonth: boolean;
     isNextMonth: boolean;
     isDayOfWeek: boolean;

@@ -1,10 +1,10 @@
-import { defineComponent as V, computed as D, resolveComponent as O, createBlock as B, openBlock as i, normalizeProps as y, guardReactiveProps as k, unref as U, withCtx as X, createElementVNode as F, normalizeClass as Z, createElementBlock as m, createCommentVNode as E, toDisplayString as K, Fragment as M, renderList as P, mergeProps as Y, ref as f, watch as C, nextTick as ee, createVNode as g } from "vue";
-import { isDate as te, date as _ } from "lkt-date-tools";
-import { ButtonType as x, CalendarNavBarElements as p, FieldType as W } from "lkt-vue-kernel";
-const ae = { class: "lkt-calendar--day--content" }, le = {
+import { defineComponent as I, computed as b, resolveComponent as V, createBlock as B, openBlock as s, normalizeProps as g, guardReactiveProps as m, unref as ae, withCtx as le, createElementVNode as W, normalizeClass as ne, createElementBlock as D, createCommentVNode as $, toDisplayString as ue, Fragment as Y, renderList as M, mergeProps as P, ref as y, watch as C, nextTick as re, createVNode as h } from "vue";
+import { isDate as ie, date as c } from "lkt-date-tools";
+import { ButtonType as x, CalendarNavBarElements as k, FieldType as A } from "lkt-vue-kernel";
+const oe = { class: "lkt-calendar--day--content" }, se = {
   key: 0,
   class: "lkt-calendar--day--indicators"
-}, c = /* @__PURE__ */ V({
+}, f = /* @__PURE__ */ I({
   __name: "CalendarDay",
   props: {
     day: {},
@@ -12,16 +12,17 @@ const ae = { class: "lkt-calendar--day--content" }, le = {
     navigation: { default: () => ({}) },
     isPicked: { type: Boolean, default: !1 },
     isToday: { type: Boolean, default: !1 },
+    isDisabled: { type: Boolean, default: !1 },
     isPrevMonth: { type: Boolean, default: !1 },
     isNextMonth: { type: Boolean, default: !1 },
     isDayOfWeek: { type: Boolean, default: !1 }
   },
   emits: ["click"],
-  setup(v, { emit: N }) {
-    const o = v, s = N, T = D(() => {
+  setup(d, { emit: F }) {
+    const o = d, l = F, N = b(() => {
       let e = [];
-      return o.isToday && e.push("is-today"), o.isPicked && e.push("is-picked"), (o.isPrevMonth || o.isNextMonth) && e.push("lkt-calendar--filling-day"), o.isDayOfWeek && e.push("lkt-calendar--week-day"), e.join(" ");
-    }), n = D(() => {
+      return o.isToday && e.push("is-today"), o.isPicked && e.push("is-picked"), o.isDisabled && e.push("is-disabled"), (o.isPrevMonth || o.isNextMonth) && e.push("lkt-calendar--filling-day"), o.isDayOfWeek && e.push("lkt-calendar--week-day"), e.join(" ");
+    }), u = b(() => {
       if (o.isDayOfWeek)
         switch (o.day) {
           case 0:
@@ -40,151 +41,178 @@ const ae = { class: "lkt-calendar--day--content" }, le = {
             return "Sa";
         }
       return o.isPrevMonth && o.navigation.hidePrevPreview || o.isNextMonth && o.navigation.hideNextPreview ? "" : o.day.toString();
-    }), h = (e) => {
-      s("click", o.day);
+    }), _ = (e) => {
+      o.isDisabled || l("click", o.day);
     };
-    return (e, l) => {
-      const a = O("lkt-dot"), w = O("lkt-button");
-      return i(), B(w, y(k({
-        type: U(x).InvisibleWrapper,
+    return (e, r) => {
+      const a = V("lkt-dot"), w = V("lkt-button");
+      return s(), B(w, g(m({
+        type: ae(x).InvisibleWrapper,
         class: "lkt-calendar--day-wrapper",
         events: {
-          click: h
+          click: _
         }
       })), {
-        default: X(() => [
-          F("div", {
-            class: Z(`lkt-calendar--day ${T.value}`)
+        default: le(() => [
+          W("div", {
+            class: ne(`lkt-calendar--day ${N.value}`)
           }, [
-            F("div", ae, K(n.value), 1),
-            v.events.length > 0 ? (i(), m("div", le, [
-              (i(!0), m(M, null, P(v.events, (d) => (i(), B(a, Y({ ref_for: !0 }, {
-                ...d.dot
+            W("div", oe, ue(u.value), 1),
+            d.events.length > 0 ? (s(), D("div", se, [
+              (s(!0), D(Y, null, M(d.events, (p) => (s(), B(a, P({ ref_for: !0 }, {
+                ...p.dot
               }), null, 16))), 256))
-            ])) : E("", !0)
+            ])) : $("", !0)
           ], 2)
         ]),
         _: 1
       }, 16);
     };
   }
-}), ne = { class: "lkt-calendar" }, ue = { class: "calendar" }, re = { class: "lkt-calendar--header-grid lkt-grid-7" }, oe = {
+}), ve = { class: "lkt-calendar" }, de = { class: "calendar" }, ce = { class: "lkt-calendar--header-grid lkt-grid-7" }, fe = {
   key: 0,
   class: "lkt-calendar--day-grid lkt-flex-rows-7"
-}, ie = /* @__PURE__ */ V({
+}, pe = /* @__PURE__ */ I({
   __name: "LktCalendar",
   props: {
     modelValue: { default: void 0 },
-    events: { default: () => [] },
+    items: { default: () => [] },
     disabled: { type: [Boolean, Object], default: !1 },
-    navigation: { default: () => ({}) }
+    navigation: { default: () => ({}) },
+    events: {}
   },
   emits: [
     "update:modelValue"
   ],
-  setup(v, { emit: N }) {
-    const o = N, s = v, T = f(s.events), n = f(s.modelValue);
-    C(() => s.modelValue, (t) => n.value = t, { deep: !0 }), C(n, (t) => o("update:modelValue", t), { deep: !0 });
-    const h = f(/* @__PURE__ */ new Date()), e = f(/* @__PURE__ */ new Date());
-    te(n.value) && typeof n.value < "u" && (e.value = new Date(n.value.getFullYear(), n.value.getMonth(), n.value.getDate()));
-    const l = f(e.value.getFullYear()), a = f(e.value.getMonth()), w = f(!1), d = f(_("Y-m", e.value));
+  setup(d, { emit: F }) {
+    const o = F, l = d, N = y(l.items), u = y(l.modelValue);
+    C(() => l.modelValue, (t) => u.value = t, { deep: !0 }), C(u, (t) => o("update:modelValue", t), { deep: !0 });
+    const _ = y(/* @__PURE__ */ new Date()), e = y(/* @__PURE__ */ new Date());
+    ie(u.value) && typeof u.value < "u" && (e.value = new Date(u.value.getFullYear(), u.value.getMonth(), u.value.getDate()));
+    const r = y(e.value.getFullYear()), a = y(e.value.getMonth()), w = y(!1), p = y(c("Y-m", e.value));
     C(w, (t) => {
-      t && ee(() => w.value = !1);
+      t && re(() => w.value = !1);
     });
-    const S = D(() => new Date(l.value, a.value + 1, 0).getDate()), j = D(() => {
-      let r = new Date(l.value, a.value, 1).getDay(), b = [];
-      for (let u = 0; u < r; ++u) {
-        const Q = new Date(l.value, a.value - 1, 0 - u);
-        b.push(Q.getDate());
+    const L = b(() => new Date(r.value, a.value + 1, 0).getDate()), z = b(() => {
+      let i = new Date(r.value, a.value, 1).getDay(), v = [];
+      for (let n = 0; n < i; ++n) {
+        const O = new Date(r.value, a.value - 1, 0 - n);
+        v.push(O.getDate());
       }
-      return b.reverse();
-    }), A = D(() => 6 - new Date(l.value, a.value + 1, 0).getDay()), $ = () => {
-      a.value += 1, a.value > 11 && (a.value = 0, l.value += 1), e.value.setFullYear(l.value, a.value), e.value = new Date(e.value), d.value = _("Y-m", e.value);
-    }, I = () => {
-      a.value -= 1, a.value < 0 && (a.value = 11, l.value -= 1), e.value.setFullYear(l.value, a.value), e.value = new Date(e.value), d.value = _("Y-m", e.value);
-    }, L = () => {
-      e.value = /* @__PURE__ */ new Date(), d.value = _("Y-m", e.value), a.value = e.value.getMonth(), l.value = e.value.getFullYear();
-    }, z = (t) => typeof n.value > "u" || n.value.getFullYear() !== l.value || n.value.getMonth() !== a.value ? !1 : n.value.getDate() === t, G = (t) => typeof h.value > "u" || h.value.getFullYear() !== l.value || h.value.getMonth() !== a.value ? !1 : h.value.getDate() === t, R = (t) => {
-      var r;
-      typeof n.value > "u" ? n.value = new Date(l.value, a.value, t) : ((r = n.value) == null || r.setFullYear(l.value, a.value, t), n.value = new Date(n.value));
-    }, q = (t, r, b) => T.value.filter((u) => u.date.getFullYear() === b && u.date.getMonth() === r && u.date.getDate() === t);
-    C(l, () => {
-      e.value.setFullYear(l.value, a.value), e.value = new Date(e.value), d.value = _("Y-m", e.value);
-    }, { deep: !0 }), C(a, () => {
-      e.value.setFullYear(l.value, a.value), e.value = new Date(e.value), d.value = _("Y-m", e.value);
-    }, { deep: !0 });
-    const H = D(() => {
+      return v.reverse();
+    }), G = b(() => 6 - new Date(r.value, a.value + 1, 0).getDay()), R = () => {
+      a.value += 1, a.value > 11 && (a.value = 0, r.value += 1), e.value.setFullYear(r.value, a.value), e.value = new Date(e.value), p.value = c("Y-m", e.value);
+    }, q = () => {
+      a.value -= 1, a.value < 0 && (a.value = 11, r.value -= 1), e.value.setFullYear(r.value, a.value), e.value = new Date(e.value), p.value = c("Y-m", e.value);
+    }, H = () => {
+      e.value = /* @__PURE__ */ new Date(), p.value = c("Y-m", e.value), a.value = e.value.getMonth(), r.value = e.value.getFullYear();
+    }, E = () => {
       var t;
-      return Array.isArray(s.navigation.navBar) && ((t = s.navigation.navBar) == null ? void 0 : t.length) > 0 ? s.navigation.navBar : [
-        p.DatePicker,
-        p.PrevButton,
-        p.NextButton,
-        p.GoToCurrent
+      typeof ((t = l.events) == null ? void 0 : t.visibleMonthChanged) == "function" && l.events.visibleMonthChanged({
+        visibleDate: e.value
+      });
+    }, J = (t) => typeof u.value > "u" || u.value.getFullYear() !== r.value || u.value.getMonth() !== a.value ? !1 : u.value.getDate() === t, Q = (t) => typeof _.value > "u" || _.value.getFullYear() !== r.value || _.value.getMonth() !== a.value ? !1 : _.value.getDate() === t, U = (t) => {
+      var i, v, n, O, S;
+      if (typeof l.disabled > "u") return !1;
+      if (typeof l.disabled == "object") {
+        if (((i = l.disabled.days) == null ? void 0 : i.length) > 0 && (v = l.disabled.days) != null && v.includes(t))
+          return !0;
+        const j = new Date(r.value, a.value, t);
+        if (((n = l.disabled.dates) == null ? void 0 : n.length) > 0) {
+          const T = c("Y-m-d", j);
+          for (let te in l.disabled.dates)
+            if (c("Y-m-d", l.disabled.dates[te]) === T) return !0;
+        }
+        if (((O = l.disabled.daysOfWeek) == null ? void 0 : O.length) > 0) {
+          const T = j.getDay();
+          if ((S = l.disabled.daysOfWeek) != null && S.includes(T)) return !0;
+        }
+      }
+      return !1;
+    }, X = (t) => {
+      var i, v;
+      typeof u.value > "u" ? u.value = new Date(r.value, a.value, t) : ((i = u.value) == null || i.setFullYear(r.value, a.value, t), u.value = new Date(u.value)), typeof ((v = l.events) == null ? void 0 : v.dayPicked) == "function" && l.events.dayPicked({
+        pickedDate: u.value,
+        items: N.value.filter((n) => c("Y-m-d", n.date) === c("Y-m-d", u.value))
+      });
+    }, Z = (t, i, v) => N.value.filter((n) => n.date.getFullYear() === v && n.date.getMonth() === i && n.date.getDate() === t);
+    C(r, () => {
+      e.value.setFullYear(r.value, a.value), e.value = new Date(e.value), p.value = c("Y-m", e.value), E();
+    }, { deep: !0 }), C(a, () => {
+      e.value.setFullYear(r.value, a.value), e.value = new Date(e.value), p.value = c("Y-m", e.value), E();
+    }, { deep: !0 });
+    const K = b(() => {
+      var t;
+      return Array.isArray(l.navigation.navBar) && ((t = l.navigation.navBar) == null ? void 0 : t.length) > 0 ? l.navigation.navBar : [
+        k.DatePicker,
+        k.PrevButton,
+        k.NextButton,
+        k.GoToCurrent
       ];
-    }), J = D(() => H.value.map((t) => {
-      let r = {};
-      switch (s.navigation.navBarConfig && (r = typeof s.navigation.navBarConfig[t] == "object" ? s.navigation.navBarConfig[t] : {}), t) {
-        case p.PrevButton:
+    }), ee = b(() => K.value.map((t) => {
+      let i = {};
+      switch (l.navigation.navBarConfig && (i = typeof l.navigation.navBarConfig[t] == "object" ? l.navigation.navBarConfig[t] : {}), t) {
+        case k.PrevButton:
           return {
             tag: "lkt-button",
             props: {
               type: x.Button,
               icon: "lkt-icn-angle-left",
-              ...r,
+              ...i,
               events: {
-                click: I
+                click: q
               }
             }
           };
-        case p.NextButton:
+        case k.NextButton:
           return {
             tag: "lkt-button",
             props: {
               type: x.Button,
               icon: "lkt-icn-angle-right",
-              ...r,
+              ...i,
               events: {
-                click: $
+                click: R
               }
             }
           };
-        case p.GoToCurrent:
+        case k.GoToCurrent:
           return {
             tag: "lkt-button",
             props: {
               type: x.Button,
               icon: "lkt-icn-angle-bottom",
-              ...r,
+              ...i,
               events: {
-                click: L
+                click: H
               }
             }
           };
-        case p.DatePicker:
+        case k.DatePicker:
           return {
             tag: "lkt-button",
             props: {
               type: x.Tooltip,
-              ...r,
-              text: d.value,
+              ...i,
+              text: p.value,
               tooltip: {
-                ...typeof (r == null ? void 0 : r.tooltip) == "object" ? r.tooltip : {},
+                ...typeof (i == null ? void 0 : i.tooltip) == "object" ? i.tooltip : {},
                 content: [
                   {
                     tag: "lkt-field",
                     props: {
-                      type: W.Number,
+                      type: A.Number,
                       label: "Year",
                       canStep: !0
                     },
                     vModels: {
-                      modelValue: l
+                      modelValue: r
                     }
                   },
                   {
                     tag: "lkt-field",
                     props: {
-                      type: W.Select,
+                      type: A.Select,
                       label: "Month",
                       options: [
                         { value: 0, label: "1" },
@@ -211,48 +239,49 @@ const ae = { class: "lkt-calendar--day--content" }, le = {
           };
       }
     }));
-    return (t, r) => {
-      const b = O("lkt-polymorphic-element");
-      return i(), m("div", ne, [
-        F("div", ue, [
-          F("header", re, [
-            (i(!0), m(M, null, P(J.value, (u) => (i(), B(b, Y({ ref_for: !0 }, u), null, 16))), 256))
+    return (t, i) => {
+      const v = V("lkt-polymorphic-element");
+      return s(), D("div", ve, [
+        W("div", de, [
+          W("header", ce, [
+            (s(!0), D(Y, null, M(ee.value, (n) => (s(), B(v, P({ ref_for: !0 }, n), null, 16))), 256))
           ]),
-          w.value ? E("", !0) : (i(), m("div", oe, [
-            g(c, y(k({ day: 0, isDayOfWeek: !0 })), null, 16),
-            g(c, y(k({ day: 1, isDayOfWeek: !0 })), null, 16),
-            g(c, y(k({ day: 2, isDayOfWeek: !0 })), null, 16),
-            g(c, y(k({ day: 3, isDayOfWeek: !0 })), null, 16),
-            g(c, y(k({ day: 4, isDayOfWeek: !0 })), null, 16),
-            g(c, y(k({ day: 5, isDayOfWeek: !0 })), null, 16),
-            g(c, y(k({ day: 6, isDayOfWeek: !0 })), null, 16),
-            (i(!0), m(M, null, P(j.value, (u) => (i(), B(c, Y({ ref_for: !0 }, {
-              day: u,
+          w.value ? $("", !0) : (s(), D("div", fe, [
+            h(f, g(m({ day: 0, isDayOfWeek: !0 })), null, 16),
+            h(f, g(m({ day: 1, isDayOfWeek: !0 })), null, 16),
+            h(f, g(m({ day: 2, isDayOfWeek: !0 })), null, 16),
+            h(f, g(m({ day: 3, isDayOfWeek: !0 })), null, 16),
+            h(f, g(m({ day: 4, isDayOfWeek: !0 })), null, 16),
+            h(f, g(m({ day: 5, isDayOfWeek: !0 })), null, 16),
+            h(f, g(m({ day: 6, isDayOfWeek: !0 })), null, 16),
+            (s(!0), D(Y, null, M(z.value, (n) => (s(), B(f, P({ ref_for: !0 }, {
+              day: n,
               isPrevMonth: !0,
-              navigation: v.navigation
+              navigation: d.navigation
             }), null, 16))), 256)),
-            (i(!0), m(M, null, P(S.value, (u) => (i(), B(c, Y({ ref_for: !0 }, {
-              day: u,
-              isPicked: z(u),
-              isToday: G(u),
-              events: q(u, a.value, l.value),
-              navigation: v.navigation
-            }, { onClick: R }), null, 16))), 256)),
-            (i(!0), m(M, null, P(A.value, (u) => (i(), B(c, Y({ ref_for: !0 }, {
-              day: u,
+            (s(!0), D(Y, null, M(L.value, (n) => (s(), B(f, P({ ref_for: !0 }, {
+              day: n,
+              isPicked: J(n),
+              isToday: Q(n),
+              isDisabled: U(n),
+              events: Z(n, a.value, r.value),
+              navigation: d.navigation
+            }, { onClick: X }), null, 16))), 256)),
+            (s(!0), D(Y, null, M(G.value, (n) => (s(), B(f, P({ ref_for: !0 }, {
+              day: n,
               isNextMonth: !0,
-              navigation: v.navigation
+              navigation: d.navigation
             }), null, 16))), 256))
           ]))
         ])
       ]);
     };
   }
-}), de = {
-  install: (v, N) => {
-    v.component("lkt-calendar", ie);
+}), me = {
+  install: (d, F) => {
+    d.component("lkt-calendar", pe);
   }
 };
 export {
-  de as default
+  me as default
 };
