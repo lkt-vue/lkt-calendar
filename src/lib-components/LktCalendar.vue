@@ -155,9 +155,10 @@ const onClickNext = () => {
     },
     getDayEvents = (day: number, month: number, year: number) => {
         return items.value.filter(event => {
-            return event.date.getFullYear() === year
-                && event.date.getMonth() === month
-                && event.date.getDate() === day;
+            return isDate(event.date)
+                && event.date?.getFullYear() === year
+                && event.date?.getMonth() === month
+                && event.date?.getDate() === day;
         })
     };
 
