@@ -26,6 +26,10 @@ const props = withDefaults(defineProps<CalendarConfig>(), {
 
 const items = ref(props.items);
 
+watch(() => props.items, (v) => {
+    items.value = v;
+}, {deep: true})
+
 const pickedDate = ref(props.modelValue);
 watch(() => props.modelValue, v => pickedDate.value = v, {deep: true});
 watch(pickedDate, v => emit('update:modelValue', v), {deep: true});

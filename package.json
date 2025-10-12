@@ -1,7 +1,7 @@
 {
   "name": "lkt-calendar",
   "type": "module",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "",
   "sideEffects": false,
   "module": "./dist/build.js",
